@@ -1,0 +1,20 @@
+CommittedMipProbe.cpp
+Default adapter NVIDIA GeForce RTX 5090, PCI 10de:2b85
+point LOD 0                      1.000000 0.000000 0.000000 1.000000   OK
+point LOD 1                      0.000000 1.000000 0.000000 1.000000   OK
+point LOD 2                      0.000000 0.000000 1.000000 1.000000   OK
+point LOD 3                      1.000000 1.000000 1.000000 1.000000   OK
+linear LOD 0.5                   0.500008 0.500008 0.000000 1.000000   OK
+linear LOD 1.25                  0.000000 0.749996 0.250004 1.000000   OK
+linear LOD 2.5                   0.500008 0.500008 1.000000 1.000000   OK
+gradient 1 texel                 1.000000 0.000000 0.000000 1.000000   OK
+gradient 2 texels                0.000000 1.000000 0.000000 1.000000   OK
+gradient 4 texels                0.000000 0.000000 1.000000 1.000000   OK
+gradient 8 texels                1.000000 1.000000 1.000000 1.000000   OK
+view min 1.5, requested 0        0.000000 0.500008 0.500008 1.000000   OK
+view min 1.5, requested 2        0.000000 0.000000 1.000000 1.000000   OK
+view min 1.5, gradient 1 texel   0.000000 0.500008 0.500008 1.000000   OK
+view mip 1..2, requested 0       0.000000 1.000000 0.000000 1.000000   OK
+view mip 1..2, requested 1       0.000000 0.000000 1.000000 1.000000   OK
+view mip 1..2, requested 9       0.000000 0.000000 1.000000 1.000000   OK
+Committed RGBA8 texture; 17 of 17 samples matched within 1/255 per channel. Device healthy.

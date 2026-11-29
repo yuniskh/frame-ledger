@@ -1,0 +1,5 @@
+adapter 10de:2b85, 8294400 bytes per frame, 6220800 verified pixels, 56 paired samples, additional GPU copy time median 0.1480 ms, p95 0.4623 ms
+adapter 10de:2b85, 8294400 bytes per frame, 6220800 verified pixels, 56 paired samples, additional GPU copy time median 0.1763 ms, p95 0.4646 ms
+adapter 10de:2b85, 8294400 bytes per frame, 6220800 verified pixels, 56 paired samples, additional GPU copy time median 0.1456 ms, p95 0.4041 ms
+adapter 10de:2b85, 8294400 bytes per frame, 6220800 verified pixels, 56 paired samples, additional GPU copy time median 0.1465 ms, p95 0.6348 ms
+adapter 10de:2b85, 8294400 bytes per frame, 6220800 verified pixels, 56 paired samples, additional GPU copy time median 0.1542 ms, p95 0.2562 ms

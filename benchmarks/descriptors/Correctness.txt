@@ -1,0 +1,43 @@
+
+running 34 tests
+test after::batch::tests::held_operations_leave_the_kept_ranges_as_applied_ones ... ok
+test after::batch::tests::the_switch_is_live ... ok
+test after::tests::a_look_at_all_in_place_keeps_what_forgetting_first_does ... ok
+test after::tests::a_slot_that_went_shrinks_its_copy_span ... ok
+test after::tests::a_spread_net_ends_as_the_net_in_place ... ok
+test after::tests::a_spread_net_looks_at_every_slot_a_part_a_pass ... ok
+test after::tests::a_spread_net_switched_off_finishes_at_once ... ok
+test after::tests::dirty_ranges_scan_only_slots_within_ranges_and_none_scans_all ... ok
+test after::tests::for_each_span_matches_spans_for_both_modes_and_recomputes_stale ... ok
+test after::tests::net_spread_bench ... ignored
+test after::tests::only_slots_changed_since_the_last_pass_are_looked_at_again ... ok
+test after::tests::orphans_are_tried_again_every_16_passes_and_all_slots_now_and_then ... ok
+test after::tests::sliced_dirty_safety_net_avoids_single_frame_full_clear ... ok
+test after::tests::sliced_full_rescan_spreads_work_and_drops_removed_slots ... ok
+test after::tests::the_old_pass_looks_at_all_every_16_passes ... ok
+test after::tests::the_spread_switch_parses_and_is_live ... ok
+test after::tests::updating_a_slot_in_place_keeps_copy_clean_unless_span_shrinks ... ok
+test before::batch::tests::held_operations_leave_the_kept_ranges_as_applied_ones ... ok
+test before::batch::tests::the_switch_is_live ... ok
+test before::tests::a_look_at_all_in_place_keeps_what_forgetting_first_does ... ok
+test before::tests::a_slot_that_went_shrinks_its_copy_span ... ok
+test before::tests::a_spread_net_ends_as_the_net_in_place ... ok
+test before::tests::a_spread_net_looks_at_every_slot_a_part_a_pass ... ok
+test before::tests::a_spread_net_switched_off_finishes_at_once ... ok
+test before::tests::dirty_ranges_scan_only_slots_within_ranges_and_none_scans_all ... ok
+test before::tests::for_each_span_matches_spans_for_both_modes_and_recomputes_stale ... ok
+test before::tests::net_spread_bench ... ignored
+test before::tests::only_slots_changed_since_the_last_pass_are_looked_at_again ... ok
+test before::tests::orphans_are_tried_again_every_16_passes_and_all_slots_now_and_then ... ok
+test before::tests::sliced_dirty_safety_net_avoids_single_frame_full_clear ... ok
+test before::tests::sliced_full_rescan_spreads_work_and_drops_removed_slots ... ok
+test before::tests::the_old_pass_looks_at_all_every_16_passes ... ok
+test before::tests::the_spread_switch_parses_and_is_live ... ok
+test before::tests::updating_a_slot_in_place_keeps_copy_clean_unless_span_shrinks ... ok
+
+test result: ok. 32 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+full=false batch=false: 117 complete states or ordered plans equal
+full=false batch=true: 117 complete states or ordered plans equal
+full=true batch=false: 117 complete states or ordered plans equal
+full=true batch=true: 117 complete states or ordered plans equal

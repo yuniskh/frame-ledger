@@ -1,0 +1,12 @@
+{
+  "acceptedShaders": 25762,
+  "refusedShaders": 28,
+  "computePipelines": 1734,
+  "refusedPipelines": 0,
+  "sameRefusals": true,
+  "sameCoverage": true,
+  "missing": [],
+  "extra": [],
+  "changed": [],
+  "passed": true
+}

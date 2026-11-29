@@ -1,0 +1,137 @@
+Resident memory diagnostic setting 0
+
+running 1 test
+test ramline::tests::resident_census_worker_matches_launch_setting ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2160 filtered out; finished in 0.00s
+
+Resident memory diagnostic setting 1
+
+running 1 test
+test ramline::tests::resident_census_worker_matches_launch_setting ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2160 filtered out; finished in 0.00s
+
+Resident memory diagnostic setting unset
+
+running 1 test
+test ramline::tests::resident_census_worker_matches_launch_setting ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2160 filtered out; finished in 0.00s
+
+
+running 15 tests
+test heap_pass::tests::a_look_at_all_in_place_keeps_what_forgetting_first_does ... ok
+test heap_pass::tests::a_slot_that_went_shrinks_its_copy_span ... ok
+test heap_pass::tests::a_spread_net_ends_as_the_net_in_place ... ok
+test heap_pass::tests::a_spread_net_looks_at_every_slot_a_part_a_pass ... ok
+test heap_pass::tests::a_spread_net_switched_off_finishes_at_once ... ok
+test heap_pass::tests::dirty_ranges_scan_only_slots_within_ranges_and_none_scans_all ... ok
+test heap_pass::tests::for_each_span_matches_spans_for_both_modes_and_recomputes_stale ... ok
+test heap_pass::tests::net_spread_bench ... ignored
+test heap_pass::tests::only_slots_changed_since_the_last_pass_are_looked_at_again ... ok
+test heap_pass::tests::orphans_are_tried_again_every_16_passes_and_all_slots_now_and_then ... ok
+test heap_pass::tests::sliced_dirty_safety_net_avoids_single_frame_full_clear ... ok
+test heap_pass::tests::sliced_full_rescan_spreads_work_and_drops_removed_slots ... ok
+test heap_pass::tests::the_old_pass_looks_at_all_every_16_passes ... ok
+test heap_pass::tests::the_spread_switch_parses_and_is_live ... ok
+test heap_pass::tests::updating_a_slot_in_place_keeps_copy_clean_unless_span_shrinks ... ok
+
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 2146 filtered out; finished in 0.03s
+
+
+running 1 test
+test poolslack::tests::the_switch_is_live_and_keeps_one_block_only_under_its_free_commit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2160 filtered out; finished in 0.00s
+
+
+running 3 tests
+test gpucost_pass::tests::a_label_splits_into_its_kind_and_pipeline ... ok
+test gpucost_pass::tests::one_is_one_frame_in_eight_and_a_number_its_period ... ok
+test gpucost_pass::tests::rows_sum_a_pipeline_over_its_kinds_and_rank_by_time ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2158 filtered out; finished in 0.00s
+
+
+running 37 tests
+test descriptor::host::tests::a_fingerprint_sees_changes ... ok
+test descriptor::host::tests::a_newer_view_of_other_memory_makes_the_older_stale ... ok
+test descriptor::host::tests::a_slot_rewritten_moves_to_its_new_span ... ok
+test descriptor::host::tests::a_slot_written_after_its_read_leaves_at_the_next_read_when_asked ... ok
+test descriptor::host::tests::a_structured_view_made_raw_passes_the_host_check ... ok
+test descriptor::host::tests::a_tables_slot_is_left_for_its_frames_and_its_page_read_again_after ... ok
+test descriptor::host::tests::a_texture_of_which_the_smaller_mips_are_there_ends_behind_them ... ok
+test descriptor::host::tests::a_texture_sweep_finds_views_nothing_brings_up_to_date ... ok
+test descriptor::host::tests::card_room_preserves_texture_retries_after_a_hold ... ok
+test descriptor::host::tests::constant_views_are_whole_and_at_most_64_kib ... ok
+test descriptor::host::tests::dirty_descriptor_drain_retains_capacity ... ok
+test descriptor::host::tests::dynamic_slots_are_given_back_only_to_the_heap_that_took_them ... ok
+test descriptor::host::tests::dynamic_slots_are_held_until_released ... ok
+test descriptor::host::tests::dynamic_slots_stay_within_half_a_capped_heap ... ok
+test descriptor::host::tests::fingerprint_for_live_catches_mid_plane_change ... ok
+test descriptor::host::tests::gpu_handles_match_the_heaps_own_start ... ok
+test descriptor::host::tests::halves_cross_an_unsigned_buffer_view_unchanged ... ok
+test descriptor::host::tests::has_due_reports_whether_any_slot_is_ready_at_frame ... ok
+test descriptor::host::tests::live_slots_check_every_frame_and_downgrade_after_idle ... ok
+test descriptor::host::tests::mirror_heap_buffer_does_not_requeue_and_slot_flags_stay_in_sync ... ok
+test descriptor::host::tests::null_3d_uav_is_accepted_by_the_device ... ok
+test descriptor::host::tests::null_uavs_keep_the_titles_dimension ... ok
+test descriptor::host::tests::only_16_bit_float_and_signed_buffer_views_get_an_unsigned_twin ... ok
+test descriptor::host::tests::picked_slots_are_found_due_or_not ... ok
+test descriptor::host::tests::queue_marks_change_nothing_but_the_locks_taken ... ok
+test descriptor::host::tests::remapped_memory_makes_its_texture_slots_due ... ok
+test descriptor::host::tests::show_after_is_on_unless_zero_as_the_registry_says ... ok
+test descriptor::host::tests::slots_read_through_tables_leave_the_texture_queue ... ok
+test descriptor::host::tests::spans_say_the_next_start_and_the_lowest_level_viewed ... ok
+test descriptor::host::tests::spans_say_whose_memory_a_view_is ... ok
+test descriptor::host::tests::sweep_fast_rescues_past_default_cap_and_resumes_mid_chunk ... ok
+test descriptor::host::tests::the_reread_and_magenta_switches_are_live ... ok
+test descriptor::host::tests::the_texture_queue_serves_the_newest_writes_first ... ok
+test descriptor::host::tests::uploaded_textures_are_looked_at_again ... ok
+test descriptor::host::tests::views_of_one_placed_texture_are_told_by_address_and_description ... ok
+test descriptor::host::tests::views_past_the_end_are_cut_to_the_elements_inside ... ok
+test descriptor::host::tests::views_whose_values_the_console_would_convert_are_named ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 2124 filtered out; finished in 0.62s
+
+
+running 3 tests
+test descriptor::host::due_index::tests::concurrent_writes_and_off_lock_due_ordering_stay_consistent ... ok
+test descriptor::host::due_index::tests::due_buckets_matches_btree_texture_queue ... ok
+test descriptor::host::due_index::tests::due_buckets_skips_future_and_recycles_spare ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2158 filtered out; finished in 0.01s
+
+Resource census fixture mode 1
+
+running 1 test
+test resource::tests::detailed_census_cost_on_lazy_textures ... detailed census enabled=true, 40000 lazy resources, median 316900 ns
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2160 filtered out; finished in 0.03s
+
+Resource census fixture mode 0
+
+running 1 test
+test resource::tests::detailed_census_cost_on_lazy_textures ... detailed census enabled=false, 40000 lazy resources, median 0 ns
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2160 filtered out; finished in 0.02s
+
+Resource census fixture mode 0
+
+running 1 test
+test resource::tests::detailed_census_cost_on_lazy_textures ... detailed census enabled=false, 40000 lazy resources, median 0 ns
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2160 filtered out; finished in 0.02s
+
+Resource census fixture mode 1
+
+running 1 test
+test resource::tests::detailed_census_cost_on_lazy_textures ... detailed census enabled=true, 40000 lazy resources, median 334900 ns
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2160 filtered out; finished in 0.02s
+

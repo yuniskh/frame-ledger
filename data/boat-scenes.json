@@ -1,0 +1,86 @@
+{
+  "method": "Complete displayed intervals only. Same camera categories and half-open frame marker intervals, anchored to UTC using adjacent engine frame counters, independent QPC timing clock. 5s initial stern, 5s early bridge, 10s beyond bridge, with unequal NPCs and small camera and weather differences. Point settings cannot identify renderer state. Sparse per-pass timing counted only when a whole reporting window fits and lower-bounded to listed top 25.",
+  "pairs": [
+    {
+      "label": "opening stern",
+      "baseline": {
+        "coveredSeconds": 4.967,
+        "windowSeconds": 4.997,
+        "frames": 138,
+        "fps": 27.785,
+        "p50": 34.673,
+        "p95": 51.944,
+        "p99": 59.228,
+        "max": 70.4032,
+        "hitches": 0,
+        "textureMs": 4.891
+      },
+      "candidate": {
+        "coveredSeconds": 4.995,
+        "windowSeconds": 4.998,
+        "frames": 139,
+        "fps": 27.826,
+        "p50": 34.856,
+        "p95": 52.619,
+        "p99": 62.92,
+        "max": 64.4474,
+        "hitches": 0,
+        "textureMs": 6.552
+      }
+    },
+    {
+      "label": "bridge approach",
+      "baseline": {
+        "coveredSeconds": 4.963,
+        "windowSeconds": 4.993,
+        "frames": 118,
+        "fps": 23.777,
+        "p50": 37.433,
+        "p95": 75.071,
+        "p99": 83.138,
+        "max": 87.3142,
+        "hitches": 0,
+        "textureMs": 10.909
+      },
+      "candidate": {
+        "coveredSeconds": 4.962,
+        "windowSeconds": 5.027,
+        "frames": 129,
+        "fps": 25.999,
+        "p50": 37.488,
+        "p95": 51.49,
+        "p99": 59.828,
+        "max": 69.0653,
+        "hitches": 0,
+        "textureMs": 8.371
+      }
+    },
+    {
+      "label": "open water after bridge",
+      "baseline": {
+        "coveredSeconds": 9.957,
+        "windowSeconds": 9.983,
+        "frames": 230,
+        "fps": 23.1,
+        "p50": 41.338,
+        "p95": 62.518,
+        "p99": 120.046,
+        "max": 158.3747,
+        "hitches": 3,
+        "textureMs": 6.554
+      },
+      "candidate": {
+        "coveredSeconds": 9.972,
+        "windowSeconds": 10.008,
+        "frames": 250,
+        "fps": 25.07,
+        "p50": 38.984,
+        "p95": 55.086,
+        "p99": 62.359,
+        "max": 80.2703,
+        "hitches": 0,
+        "textureMs": 6.436
+      }
+    }
+  ]
+}

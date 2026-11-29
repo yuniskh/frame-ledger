@@ -1,0 +1,17 @@
+
+running 5 tests
+test texture::gpu_detile::tests::the_card_detiles_as_the_pc_does ... ignored, runs on the card: take the gpu lock
+test texture::gpu_detile::tests::the_mask_and_tables_follow_the_staged_bytes ... ok
+test texture::gpu_detile::tests::the_software_adapter_detiles_as_the_pc_does ... ok
+test texture::gpu_detile::tests::the_switch_is_off_unless_one ... ok
+test texture::gpu_detile::tests::the_xor_modes_fall_back_to_the_pc ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 2154 filtered out; finished in 0.08s
+
+
+running 1 test
+on the hardware adapter
+test texture::gpu_detile::tests::the_card_detiles_as_the_pc_does ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2158 filtered out; finished in 0.44s
+

@@ -1,0 +1,32 @@
+{
+  "scans": [
+    {
+      "diagnosticWallMs": 783,
+      "overlappingHitches": [
+        {
+          "intervalMs": 114.9354,
+          "overlapMs": 114.9
+        }
+      ],
+      "start_ms_into_window": 24878.0,
+      "end_ms_into_window": 25661.0
+    },
+    {
+      "diagnosticWallMs": 771,
+      "overlappingHitches": [
+        {
+          "intervalMs": 1495.9241,
+          "overlapMs": 412.4
+        },
+        {
+          "intervalMs": 339.2518,
+          "overlapMs": 339.3
+        }
+      ],
+      "start_ms_into_window": 55666.0,
+      "end_ms_into_window": 56437.0
+    }
+  ],
+  "perPipelineLogLines": 1379,
+  "frames": 776
+}

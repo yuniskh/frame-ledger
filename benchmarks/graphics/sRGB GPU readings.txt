@@ -1,0 +1,11 @@
+Adapter NVIDIA GeForce RTX 5090, vendor 10de, device 2b85
+CastingFullyTypedFormatSupported=1
+Resource 28 view 28 own   RGBA 0.5019608 0.5019608 0.5019608 0.5019608
+Resource 28 view 29 twin  RGBA 0.2158203 0.2158203 0.2158203 0.5019608
+Resource 29 view 29 own   RGBA 0.2158203 0.2158203 0.2158203 0.5019608
+Resource 29 view 28 twin  RGBA 0.5019608 0.5019608 0.5019608 0.5019608
+Resource 98 view 98 own   RGBA 0.5019608 0.5019608 0.5019608 0.5019608
+Resource 98 view 99 twin  RGBA 0.2158203 0.2158203 0.2158203 0.5019608
+Resource 99 view 99 own   RGBA 0.2158203 0.2158203 0.2158203 0.5019608
+Resource 99 view 98 twin  RGBA 0.5019608 0.5019608 0.5019608 0.5019608
+PASS: all 32 sampled channels within 0.001 of reference

@@ -1,0 +1,106 @@
+DUE_INDEX=0 descriptor::host::tests::
+
+running 37 tests
+test descriptor::host::tests::a_fingerprint_sees_changes ... ok
+test descriptor::host::tests::a_newer_view_of_other_memory_makes_the_older_stale ... ok
+test descriptor::host::tests::a_slot_rewritten_moves_to_its_new_span ... ok
+test descriptor::host::tests::a_slot_written_after_its_read_leaves_at_the_next_read_when_asked ... ok
+test descriptor::host::tests::a_structured_view_made_raw_passes_the_host_check ... ok
+test descriptor::host::tests::a_tables_slot_is_left_for_its_frames_and_its_page_read_again_after ... ok
+test descriptor::host::tests::a_texture_of_which_the_smaller_mips_are_there_ends_behind_them ... ok
+test descriptor::host::tests::a_texture_sweep_finds_views_nothing_brings_up_to_date ... ok
+test descriptor::host::tests::card_room_preserves_texture_retries_after_a_hold ... ok
+test descriptor::host::tests::constant_views_are_whole_and_at_most_64_kib ... ok
+test descriptor::host::tests::dirty_descriptor_drain_retains_capacity ... ok
+test descriptor::host::tests::dynamic_slots_are_given_back_only_to_the_heap_that_took_them ... ok
+test descriptor::host::tests::dynamic_slots_are_held_until_released ... ok
+test descriptor::host::tests::dynamic_slots_stay_within_half_a_capped_heap ... ok
+test descriptor::host::tests::fingerprint_for_live_catches_mid_plane_change ... ok
+test descriptor::host::tests::gpu_handles_match_the_heaps_own_start ... ok
+halves through an R16G16B16A16_UINT buffer view: 65536 of 65536 patterns came back unchanged moved as unsigned integers, 1 moved by way of floats
+test descriptor::host::tests::halves_cross_an_unsigned_buffer_view_unchanged ... ok
+test descriptor::host::tests::has_due_reports_whether_any_slot_is_ready_at_frame ... ok
+test descriptor::host::tests::live_slots_check_every_frame_and_downgrade_after_idle ... ok
+test descriptor::host::tests::mirror_heap_buffer_does_not_requeue_and_slot_flags_stay_in_sync ... ok
+test descriptor::host::tests::null_3d_uav_is_accepted_by_the_device ... ok
+test descriptor::host::tests::null_uavs_keep_the_titles_dimension ... ok
+test descriptor::host::tests::only_16_bit_float_and_signed_buffer_views_get_an_unsigned_twin ... ok
+test descriptor::host::tests::picked_slots_are_found_due_or_not ... ok
+test descriptor::host::tests::queue_marks_change_nothing_but_the_locks_taken ... ok
+test descriptor::host::tests::remapped_memory_makes_its_texture_slots_due ... ok
+test descriptor::host::tests::show_after_is_on_unless_zero_as_the_registry_says ... ok
+test descriptor::host::tests::slots_read_through_tables_leave_the_texture_queue ... ok
+test descriptor::host::tests::spans_say_the_next_start_and_the_lowest_level_viewed ... ok
+test descriptor::host::tests::spans_say_whose_memory_a_view_is ... ok
+test descriptor::host::tests::sweep_fast_rescues_past_default_cap_and_resumes_mid_chunk ... ok
+test descriptor::host::tests::the_reread_and_magenta_switches_are_live ... ok
+test descriptor::host::tests::the_texture_queue_serves_the_newest_writes_first ... ok
+test descriptor::host::tests::uploaded_textures_are_looked_at_again ... ok
+test descriptor::host::tests::views_of_one_placed_texture_are_told_by_address_and_description ... ok
+test descriptor::host::tests::views_past_the_end_are_cut_to_the_elements_inside ... ok
+test descriptor::host::tests::views_whose_values_the_console_would_convert_are_named ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 2122 filtered out; finished in 0.67s
+
+DUE_INDEX=0 descriptor::host::due_index::tests::
+
+running 3 tests
+test descriptor::host::due_index::tests::concurrent_writes_and_off_lock_due_ordering_stay_consistent ... ok
+test descriptor::host::due_index::tests::due_buckets_matches_btree_texture_queue ... ok
+test descriptor::host::due_index::tests::due_buckets_skips_future_and_recycles_spare ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2156 filtered out; finished in 0.01s
+
+DUE_INDEX=1 descriptor::host::tests::
+
+running 37 tests
+test descriptor::host::tests::a_fingerprint_sees_changes ... ok
+test descriptor::host::tests::a_newer_view_of_other_memory_makes_the_older_stale ... ok
+test descriptor::host::tests::a_slot_rewritten_moves_to_its_new_span ... ok
+test descriptor::host::tests::a_slot_written_after_its_read_leaves_at_the_next_read_when_asked ... ok
+test descriptor::host::tests::a_structured_view_made_raw_passes_the_host_check ... ok
+test descriptor::host::tests::a_tables_slot_is_left_for_its_frames_and_its_page_read_again_after ... ok
+test descriptor::host::tests::a_texture_of_which_the_smaller_mips_are_there_ends_behind_them ... ok
+test descriptor::host::tests::a_texture_sweep_finds_views_nothing_brings_up_to_date ... ok
+test descriptor::host::tests::card_room_preserves_texture_retries_after_a_hold ... ok
+test descriptor::host::tests::constant_views_are_whole_and_at_most_64_kib ... ok
+test descriptor::host::tests::dirty_descriptor_drain_retains_capacity ... ok
+test descriptor::host::tests::dynamic_slots_are_given_back_only_to_the_heap_that_took_them ... ok
+test descriptor::host::tests::dynamic_slots_are_held_until_released ... ok
+test descriptor::host::tests::dynamic_slots_stay_within_half_a_capped_heap ... ok
+test descriptor::host::tests::fingerprint_for_live_catches_mid_plane_change ... ok
+test descriptor::host::tests::gpu_handles_match_the_heaps_own_start ... ok
+halves through an R16G16B16A16_UINT buffer view: 65536 of 65536 patterns came back unchanged moved as unsigned integers, 1 moved by way of floats
+test descriptor::host::tests::halves_cross_an_unsigned_buffer_view_unchanged ... ok
+test descriptor::host::tests::has_due_reports_whether_any_slot_is_ready_at_frame ... ok
+test descriptor::host::tests::live_slots_check_every_frame_and_downgrade_after_idle ... ok
+test descriptor::host::tests::mirror_heap_buffer_does_not_requeue_and_slot_flags_stay_in_sync ... ok
+test descriptor::host::tests::null_3d_uav_is_accepted_by_the_device ... ok
+test descriptor::host::tests::null_uavs_keep_the_titles_dimension ... ok
+test descriptor::host::tests::only_16_bit_float_and_signed_buffer_views_get_an_unsigned_twin ... ok
+test descriptor::host::tests::picked_slots_are_found_due_or_not ... ok
+test descriptor::host::tests::queue_marks_change_nothing_but_the_locks_taken ... ok
+test descriptor::host::tests::remapped_memory_makes_its_texture_slots_due ... ok
+test descriptor::host::tests::show_after_is_on_unless_zero_as_the_registry_says ... ok
+test descriptor::host::tests::slots_read_through_tables_leave_the_texture_queue ... ok
+test descriptor::host::tests::spans_say_the_next_start_and_the_lowest_level_viewed ... ok
+test descriptor::host::tests::spans_say_whose_memory_a_view_is ... ok
+test descriptor::host::tests::sweep_fast_rescues_past_default_cap_and_resumes_mid_chunk ... ok
+test descriptor::host::tests::the_reread_and_magenta_switches_are_live ... ok
+test descriptor::host::tests::the_texture_queue_serves_the_newest_writes_first ... ok
+test descriptor::host::tests::uploaded_textures_are_looked_at_again ... ok
+test descriptor::host::tests::views_of_one_placed_texture_are_told_by_address_and_description ... ok
+test descriptor::host::tests::views_past_the_end_are_cut_to_the_elements_inside ... ok
+test descriptor::host::tests::views_whose_values_the_console_would_convert_are_named ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 2122 filtered out; finished in 0.48s
+
+DUE_INDEX=1 descriptor::host::due_index::tests::
+
+running 3 tests
+test descriptor::host::due_index::tests::concurrent_writes_and_off_lock_due_ordering_stay_consistent ... ok
+test descriptor::host::due_index::tests::due_buckets_matches_btree_texture_queue ... ok
+test descriptor::host::due_index::tests::due_buckets_skips_future_and_recycles_spare ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2156 filtered out; finished in 0.01s
+

@@ -1,0 +1,1276 @@
+diff --git a/third_party/victory/crates/victory-core/src/settings/table.rs b/third_party/victory/crates/victory-core/src/settings/table.rs
+index 5dc600a97f448c10693647b199ae31d0b8945469..f4b6539d49df4478f0ebfa5d5beade47763a5c5a 100644
+--- a/third_party/victory/crates/victory-core/src/settings/table.rs
++++ b/third_party/victory/crates/victory-core/src/settings/table.rs
+@@ -34,6 +34,7 @@ pub(super) const TABLE: &[Info] = &[
+     Info { name: "VICTORY_AMBIENT_SPECULAR_ALPHA", group: "Submission", label: "Ambient specular alpha", help: "Alpha-layer misses (glass, foam) take the ambient estimate too (0: keep the title's sky).", kind: Kind::Bool, default: "1", apply: Apply::Live, expert: false },
+     Info { name: "VICTORY_AMBIENT_TILED", group: "Display", label: "Ambient tiled gather", help: "The ambient stand-in's slow mean is summed by 64 threads instead of one and its gather reads the cells through group memory 128 at a time, in groups of 16x8 points (ToLIManl/VIctory-Hydra a7bfab0, without its partial unroll, which gave other sums): the same light in less card time. Read at start.", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_AMBIENT_VIOLET", group: "Submission", label: "Ambient violet", help: "", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
++    Info { name: "VICTORY_ANISOTROPY_16X", group: "Display", label: "16× anisotropic filtering", help: "Raises existing standard anisotropic title samplers with a usable mip range to 16×. Uses a separate pipeline library.", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_APU_ASYNC", group: "Threads", label: "Async Opus audio decode", help: "Moves XApu Opus packet decoding off GTA VI command-list recording threads onto a per-connection worker thread in FIFO order (PastiiJay/klbf-lab #243).", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_ASK_ASIDE", group: "Submission", label: "Ask aside", help: "The submission's write-watch asking runs on a thread of its own while the submitting thread walks its lists; joined before the first step that needs it (critpath #88).", kind: Kind::Bool, default: "0", apply: Apply::Live, expert: false },
+     Info { name: "VICTORY_ASK_ONCE", group: "Submission", label: "Ask once", help: "", kind: Kind::Bool, default: "1", apply: Apply::Restart, expert: false },
+@@ -68,6 +69,7 @@ pub(super) const TABLE: &[Info] = &[
+     Info { name: "VICTORY_BAKE_ZERO_WAIT", group: "Fixes", label: "Bake zero wait ms", help: "With bake inputs first: a face/skin bake draw whose input texture's memory still reads all zeros (mapped, the title has not streamed its bytes yet: part I d126bcae black with every input ok) is held up to this many ms until it has content (4x per frame at most); the inputs that filled are uploaded before the draw. An input still zero at the bound holds no bake for 600 frames. With bake replay: a bake drawn on zeros is drawn again once its inputs fill. Per-frame bake zero wait: frame line (held/drawn/expired per bake).", kind: Kind::Int { min: 0, max: 1000 }, default: "0", apply: Apply::Live, expert: false },
+     Info { name: "VICTORY_BARRIER_DEDUP", group: "Submission", label: "Barrier dedup", help: "1: the transitions one title barrier call makes on the same texture (a mip chain moving level by level) become one, as D3D12 requires (LooperSalty 75296ed); same end state. count: change nothing, count such calls. Line: title barriers: duplicate transitions.", kind: Kind::Choice(&["0", "1", "count"]), default: "0", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_BARRIER_GROUP_SKIP", group: "Submission", label: "Barrier group skip", help: "count: log what would be skipped; 1: skip redundant title barrier groups.", kind: Kind::Text, default: "", apply: Apply::Restart, expert: false },
++    Info { name: "VICTORY_BCPACK_BC7_FIX", group: "Fixes", label: "BCPack BC7 fix", help: "BC7 textures DirectStorage unpacks from BCPack: the BC7 dictionary entries are read with all 32 index slots in order, as Microsoft's decoder reads them (the word repeating an entry's index widths is pixel 0's index), instead of skipping that word, which shifted the texels of most blocks of every BC7 stream (ProjectLeonida/mandy b589e0fe: 73% of 2,866,176 blocks of 381 streams wrong, 0 after; trustno1-coder/VIctory-NVIDIA f9de61c5). Texture bytes, not a shader key; keeps its own VICTORY_TEXTURE_STORE subfolder. Read at start.", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_BG_PROC_FALLBACK", group: "Fixes", label: "Driver background shader fallback", help: "Disables D3D12 driver background shader work or, when Windows Developer Mode is off (DXGI_ERROR_SDK_COMPONENT_MISSING), periodically discards driver measurements every 2 s to prevent NVIDIA 512 MiB shader table device loss (five-star-recomp).", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_BIND_FAST_HASH", group: "Submission", label: "Bind fast hash", help: "The maps a draw's bind asks (its tables made in the list, the list's refreshes and textures, textures made ready) hash their keys with a multiply-rotate hash instead of SipHash. Same tables and views bound; less CPU per bind on the title's recording threads (binding line: ms per bind).", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_BLOCKED_INDEX", group: "Submission", label: "Blocked index", help: "The new \"submissions asked whether they read what flights write\" line: ms/frame should fall (on vs off); expect a small fps/prep gain on...", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+@@ -383,6 +385,7 @@ pub(super) const TABLE: &[Info] = &[
+     Info { name: "VICTORY_REPORT_KEY", group: "Diagnostics", label: "Report key", help: "F11 or View + RS held saves the frames, frame times and switches of the moment.", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_REPORT_SELFTEST", group: "Diagnostics", label: "Report selftest", help: "Presses the report key at these seconds after the first frame, e.g. 60,90.", kind: Kind::Text, default: "", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_RESET_ASIDE", group: "Submission", label: "Reset landed lists aside", help: "Landed lists (allocator and list) and their preludes are reset on victory-land-aside, not on the submitting thread after each submission (critpath #88). run_other on the preparing breakdown line down by the prelude list resets; lines: landed lists reset per frame, run_other waits per frame.", kind: Kind::Bool, default: "0", apply: Apply::Live, expert: false },
++    Info { name: "VICTORY_RESIDENT_CENSUS", group: "Diagnostics", label: "Detailed memory census", help: "Samples the process address map and resident pages every 30 seconds and counts VRAM by texture kind during resource sweeps.", kind: Kind::Bool, default: "1", apply: Apply::Restart, expert: true },
+     Info { name: "VICTORY_RESOLUTION", group: "Display", label: "Resolution", help: "The output size the title renders for; the swap chain follows. Native: this monitor's (the largest of the title's modes inside it). Unset: the title's 3840x2160, or this monitor's with VICTORY_NATIVE_DEFAULT=1.", kind: Kind::Choice(crate::render_plan::RESOLUTIONS), default: "", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_RESULT_RING", group: "Submission", label: "Compare result ring", help: "Each sync plan's slice of the card-compare result area is handed back as soon as its results are read; flights land only when 3/4 of the area is held, not at half. Batch 5K: prep -0.47 ms, +0.85 fps.", kind: Kind::Bool, default: "0", apply: Apply::Live, expert: false },
+     Info { name: "VICTORY_REUSE_ROOT_CBV", group: "Submission", label: "Reuse root cbv", help: "Deduplicate repeated unaligned root CBV staging per list", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+@@ -398,6 +401,7 @@ pub(super) const TABLE: &[Info] = &[
+     Info { name: "VICTORY_SCOPED_FLUSH", group: "Submission", label: "Scoped title-copy flushes", help: "A CPU copy into title memory at submission flushes only the host copies whose pending refreshes or shader-write ranges it overlaps, not the whole batch (4080Super 7925597acf). Line: title copies scoped per frame.", kind: Kind::Bool, default: "0", apply: Apply::Live, expert: false },
+     Info { name: "VICTORY_SCRATCH_AT_LANDING", group: "Memory", label: "Scratch back at landing", help: "A held list gives its scratch chunks to the spare pool when its submission lands, not at its reset after the bury lag (trustno1 PR #112). Line: scratch given back at landing per frame.", kind: Kind::Bool, default: "0", apply: Apply::Live, expert: false },
+     Info { name: "VICTORY_SCRUB_KEEP_INT", group: "Shaders", label: "Keep integer image stores", help: "VICTORY_NAN_SCRUB skips channels of image_store whose emitted DXIL value is demonstrably integer or bit-packed (R9G9B9E5 packed radiance in CS_ScreenProbes_Inject/CS_FinalGather, 32-bit Z-slice and material bitmasks in CS_MaterialTilesInitial/CS_MaterialTiles), preventing valid words with bits 23..30 == 0xFF from being zeroed while keeping float image stores scrubbed. Part of the shader cache key.", kind: Kind::Bool, default: "0", apply: Apply::Retranslate, expert: false },
++    Info { name: "VICTORY_SDR_SHADOW_DETAIL", group: "Display", label: "SDR shadow detail", help: "Gently raises low SDR scene luminance before the separate UI plane. Keeps black and mid-high tones unchanged.", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_SECTION_MB", group: "Memory", label: "Physical section size (MB)", help: "Physical pages come from sections of this size.", kind: Kind::Int { min: 0, max: 65536 }, default: "", apply: Apply::Restart, expert: false },
+     Info { name: "VICTORY_SELECT_ARMS", group: "Shaders", label: "Guard select arms", help: "A translated shader keeps a register's old value in masked lanes with a select per guarded instruction; a run of guarded instructions under one guard reads each other's selects. With it, arithmetic read only under one side of a condition takes a select on that same condition as its arm of that side, so the inner selects drop out (fewer instructions and shorter-lived old values, up to about 14% of the largest compute programs). Exact: every stored value is unchanged. Retranslates (shader cache key).", kind: Kind::Bool, default: "0", apply: Apply::Retranslate, expert: false },
+     Info { name: "VICTORY_SEND_OWN", group: "Submission", label: "Sends read their own bytes", help: "A submission's sends to title buffer copies on the card read bytes taken from the CPU side when it was prepared, not the CPU side when the card runs them (with the relay a later refresh had written it: one-frame flicker candidate, #96). rorodev6 18c01292113e. Line: send own:.", kind: Kind::Bool, default: "0", apply: Apply::Restart, expert: false },
+diff --git a/third_party/victory/crates/victory-formats/src/bcpack.rs b/third_party/victory/crates/victory-formats/src/bcpack.rs
+index 9e6cd3a26cb007965b7654a9dd4c58e77e565b30..f647878961dc348a2127b21102bb4d6387daee48 100644
+--- a/third_party/victory/crates/victory-formats/src/bcpack.rs
++++ b/third_party/victory/crates/victory-formats/src/bcpack.rs
+@@ -118,10 +118,28 @@ impl Reader<'_> {
+     }
+ }
+ 
++/// `VICTORY_BCPACK_BC7_FIX=1`: the BC7 dictionary is read with all 32 index
++/// slots in order ([`Tables::parse_with`]). Read by whoever builds the
++/// tables, and by any store that keeps decoded texture bytes across runs.
++pub fn bc7_fix_from_env() -> bool {
++    std::env::var_os("VICTORY_BCPACK_BC7_FIX").is_some_and(|v| v == "1")
++}
++
+ impl Tables {
+     /// The tables VIctory ships with.
+     pub fn builtin() -> Result<Tables, Error> {
+-        Tables::parse(include_bytes!("bcpack-tables.bin"))
++        Tables::builtin_with(false)
++    }
++
++    /// The shipped tables, the BC7 dictionary read as [`Tables::parse_with`].
++    pub fn builtin_with(bc7_all_slots: bool) -> Result<Tables, Error> {
++        Tables::parse_with(include_bytes!("bcpack-tables.bin"), bc7_all_slots)
++    }
++
++    /// [`Tables::parse_with`], BC7 dictionary entries after the first read
++    /// with the word after their widths skipped.
++    pub fn parse(bytes: &[u8]) -> Result<Tables, Error> {
++        Tables::parse_with(bytes, false)
+     }
+ 
+     /// Reads the table file: 128 x 9 u16 model frequencies (per bucket, the
+@@ -129,9 +147,17 @@ impl Tables {
+     /// alpha 64 B and colour 256 B, BC4 64 B, BC5 64 B), 512 u16 BC7 control
+     /// words, then 255 dictionary entries per format in format order: BC1
+     /// 6 + 16 B, BC3 8 + 32 B, BC4 2 + 16 B, BC5 4 + 32 B, BC6H (u8 mode,
+-    /// 12 u16, u8 mode, 16 i16), BC7 (u16 control, 24 u16, 2 u8, 2 B,
+-    /// 16 + 15 i16). Little-endian, no padding. Every model must tile 65536.
+-    pub fn parse(bytes: &[u8]) -> Result<Tables, Error> {
++    /// 12 u16, u8 mode, 16 i16), BC7 (u16 control, 24 u16, 2 u8, 16 + 16
++    /// i16; in every entry but the first the first i16 repeats the two
++    /// widths). Little-endian, no padding. Every model must tile 65536.
++    ///
++    /// `bc7_all_slots`: the 32 BC7 index slots are read in order, as
++    /// Microsoft's decoder reads them, so in every entry but the first the
++    /// widths word is pixel 0's index. Otherwise that word is skipped and
++    /// the indices land one pixel early, which made most blocks of the
++    /// title's BC7 streams come out wrong (ProjectLeonida/mandy b589e0fe:
++    /// 2,101,646 of 2,866,176 blocks of 381 streams, none read this way).
++    pub fn parse_with(bytes: &[u8], bc7_all_slots: bool) -> Result<Tables, Error> {
+         if bytes.len() != TABLES_SIZE {
+             return Err(Error("table file has the wrong size"));
+         }
+@@ -222,10 +248,12 @@ impl Tables {
+                     bits: [r.u8(), r.u8()],
+                     ..Default::default()
+                 };
+-                // Entry 0 holds all 32 indices right after its widths; the
+-                // others repeat the widths (unused) and hold 31, as set 1
+-                // has only 15 slots, which no entry uses (0 bits).
+-                let n = if k == 0 {
++                // Entry 0 holds all 32 indices right after its widths. The
++                // others repeat the widths: with `bc7_all_slots` that word is
++                // pixel 0's index and the last spills into set 1, which no
++                // entry uses (0 bits); after trustno1-coder/VIctory-NVIDIA
++                // f9de61c5 and ProjectLeonida/mandy b589e0fe (GPL-3.0).
++                let n = if k == 0 || bc7_all_slots {
+                     32
+                 } else {
+                     r.u16();
+@@ -1757,4 +1785,108 @@ mod tests {
+         }
+         assert_eq!(t.bc7[1].1.ix[1][15], 0);
+     }
++
++    /// Offset of the BC7 dictionary in the table file; 116 bytes an entry.
++    const BC7_DICTIONARY: usize = TABLES_SIZE - DICTIONARY * (50 + 66);
++
++    /// Our tables with BC7 dictionary entry 1 as the format lays it out:
++    /// widths [4, 0], the widths again, then the 31 stored words `stored`.
++    fn tables_with_bc7_entry_1(stored: &[i16; 31]) -> Vec<u8> {
++        let mut raw = tables();
++        let e1 = &mut raw[BC7_DICTIONARY + 116..BC7_DICTIONARY + 232];
++        e1[50..54].copy_from_slice(&[4, 0, 4, 0]);
++        for (i, v) in stored.iter().enumerate() {
++            e1[54 + 2 * i..56 + 2 * i].copy_from_slice(&v.to_le_bytes());
++        }
++        raw
++    }
++
++    fn stored_words() -> [i16; 31] {
++        std::array::from_fn(|i| (i % 7) as i16 + 1)
++    }
++
++    /// With all slots read, an entry's widths word is pixel 0's index and
++    /// each stored word lands one pixel later; the last spills into set 1.
++    #[test]
++    fn bc7_dictionary_all_slots_read_in_order() {
++        let stored = stored_words();
++        let raw = tables_with_bc7_entry_1(&stored);
++        let t = Tables::parse_with(&raw, true).unwrap();
++        let ix = &t.bc7[1].1;
++        assert_eq!(ix.bits, [4, 0]);
++        assert_eq!(ix.ix[0][0], 4);
++        for p in 1..16 {
++            assert_eq!(ix.ix[0][p], stored[p - 1], "pixel {p}");
++        }
++        for p in 0..16 {
++            assert_eq!(ix.ix[1][p], stored[15 + p], "set 1 slot {p}");
++        }
++        // Off: the widths word skipped, as before.
++        let old = Tables::parse_with(&raw, false).unwrap();
++        for p in 0..16 {
++            assert_eq!(old.bc7[1].1.ix[0][p], stored[p], "pixel {p}");
++        }
++        assert_eq!(old.bc7[1].1.ix[1][15], 0);
++        // Entry 0 is read the same either way.
++        assert_eq!(t.bc7[0].1.ix, old.bc7[0].1.ix);
++    }
++
++    /// The shipped dictionary read with all slots: in every entry but the
++    /// first pixel 0 holds the widths word, and set 1 never has index bits.
++    #[test]
++    fn shipped_bc7_dictionary_all_slots_hold_the_widths_at_pixel_0() {
++        let t = Tables::builtin_with(true).unwrap();
++        assert_eq!(t.bc7[0].1.ix, Tables::builtin().unwrap().bc7[0].1.ix);
++        for (k, (_, ix)) in t.bc7.iter().enumerate().skip(1) {
++            let widths = i16::from(ix.bits[0]) | i16::from(ix.bits[1]) << 8;
++            assert!(
++                ix.bits[1] == 0 && ix.ix[0][0] == widths,
++                "entry {k}: {:?}",
++                ix.ix
++            );
++        }
++    }
++
++    /// The BC7 block mode 6 makes with zero endpoints and these indices.
++    fn bc7_mode6_zero_endpoints(ix: &[i16; 16]) -> [u8; 16] {
++        let mut w = Bits::default();
++        w.put(1 << 6, 7);
++        w.put(0, 8 * 7 + 2);
++        for (p, &v) in ix.iter().enumerate() {
++            w.put(u64::from(v as u16), if p == 0 { 3 } else { 4 });
++        }
++        w.v.to_le_bytes()
++    }
++
++    /// A block whose indices are dictionary entry 1's with no residual
++    /// comes out with the indices one pixel later than the stored words
++    /// when all slots are read, and as the stored words when not.
++    #[test]
++    fn bc7_block_from_the_dictionary_takes_its_indices_in_order() {
++        let stored = stored_words();
++        let raw = tables_with_bc7_entry_1(&stored);
++        // Block 0: both references 2 back, i.e. dictionary entry 1 (its
++        // endpoints are zero); code 0 (mode 6); no residuals.
++        let mut s = vec![0u8; 32];
++        s[3] = 1;
++        let fixed = Tables::parse_with(&raw, true).unwrap();
++        let src = stream(
++            &fixed,
++            &[3, 3, 7, 7, 7, 7, 7, 6, 6, 4, 5, 7, 7, 7, 7, 4],
++            2,
++            &[s],
++        );
++        let mut want = [0i16; 16];
++        want[0] = 4;
++        want[1..].copy_from_slice(&stored[..15]);
++        let mut dst = [0u8; 16];
++        decode(7, &src, &mut dst, &fixed).unwrap();
++        assert_eq!(dst, bc7_mode6_zero_endpoints(&want));
++        let old = Tables::parse_with(&raw, false).unwrap();
++        decode(7, &src, &mut dst, &old).unwrap();
++        assert_eq!(
++            dst,
++            bc7_mode6_zero_endpoints(&stored[..16].try_into().unwrap())
++        );
++    }
+ }
+diff --git a/third_party/victory/crates/victory-gpu/src/descriptor/host.rs b/third_party/victory/crates/victory-gpu/src/descriptor/host.rs
+index 87f87a6bbcd205d61cb0c0ad305e5e394b6cd5f9..f67f792f9658110a5ac5c84ba0c931d274764a81 100644
+--- a/third_party/victory/crates/victory-gpu/src/descriptor/host.rs
++++ b/third_party/victory/crates/victory-gpu/src/descriptor/host.rs
+@@ -6260,17 +6260,19 @@ pub(crate) fn make(
+         View::Sampler(words) => {
+             crate::gpu_audit::note_sampler_pc();
+             // SAFETY: 13 words in the host's layout.
+-            let desc = unsafe {
++            let mut desc = unsafe {
+                 std::ptr::from_ref(words)
+                     .cast::<D3D12_SAMPLER_DESC>()
+                     .read_unaligned()
+             };
++            crate::sampler::quality_heap(&mut desc, crate::sampler::anisotropy_16x(), crate::sampler::SamplerPath::Dynamic);
+             // SAFETY: a slot of our sampler heap.
+             unsafe { device.CreateSampler(&desc, at) };
+             Some((None, None))
+         }
+         View::ConsoleSampler(words) => {
+-            let desc = crate::sampler::console(words, crate::sampler::aniso_point_mip(device));
++            let mut desc = crate::sampler::console(words, crate::sampler::aniso_point_mip(device));
++            crate::sampler::quality_heap(&mut desc, crate::sampler::anisotropy_16x(), crate::sampler::SamplerPath::Console);
+             // SAFETY: a slot of our sampler heap.
+             unsafe { device.CreateSampler(&desc, at) };
+             Some((None, None))
+@@ -7698,6 +7700,25 @@ void BY_FLOATS_OR_NOT(uint3 id : SV_DispatchThreadID) {
+         assert_eq!(queued(), [1]);
+     }
+ 
++    fn queued_state(queue: &TextureQueue) -> std::collections::BTreeMap<u32, Waiting> {
++        match &queue.due_buckets {
++            None => queue.slots.clone(),
++            Some(buckets) => buckets
++                .iter_due(u64::MAX)
++                .map(|entry| {
++                    let waiting = Waiting {
++                        due: entry.due,
++                        written: entry.written,
++                        write: entry.write,
++                        looks: entry.looks,
++                        mapped: buckets.mapped(entry.index),
++                    };
++                    (entry.index, waiting)
++                })
++                .collect(),
++        }
++    }
++
+     #[test]
+     fn sweep_fast_rescues_past_default_cap_and_resumes_mid_chunk() {
+         let Some(host) = HostHeap::new(false, 220) else {
+@@ -7733,9 +7754,11 @@ void BY_FLOATS_OR_NOT(uint3 id : SV_DispatchThreadID) {
+         }
+         let drain_queue = || -> usize {
+             let mut t = host.textures.lock().unwrap();
+-            let n = t.slots.len();
+-            t.slots.clear();
+-            n
++            let queued = queued_state(&t);
++            for &slot in queued.keys() {
++                t.take_out(slot);
++            }
++            queued.len()
+         };
+ 
+         // Default cap (128, no resume): rescues only 128 and drops the rest of the chunk.
+@@ -7889,14 +7912,15 @@ void BY_FLOATS_OR_NOT(uint3 id : SV_DispatchThreadID) {
+             what(&off);
+             queue_marks::FORCE.set(None);
+             let (a, b) = (on.textures.lock().unwrap(), off.textures.lock().unwrap());
+-            assert_eq!(a.slots, b.slots);
++            let expected = queued_state(&a);
++            assert_eq!(expected, queued_state(&b));
+             assert_eq!(a.rechecks, b.rechecks);
+             assert_eq!(a.live, b.live);
+             assert_eq!(a.writes, b.writes);
+             for heap in [&on, &off] {
+                 for i in 0..8 {
+-                    assert_eq!(heap.queued(i), Some(a.slots.contains_key(&i)), "slot {i}");
+-                    if a.slots.contains_key(&i) || a.rechecks.contains_key(&i) {
++                    assert_eq!(heap.queued(i), Some(expected.contains_key(&i)), "slot {i}");
++                    if expected.contains_key(&i) || a.rechecks.contains_key(&i) {
+                         assert!(heap.slot_may(i, SLOT_IN_TEXTURES), "slot {i}");
+                     }
+                 }
+diff --git a/third_party/victory/crates/victory-gpu/src/heap_pass.rs b/third_party/victory/crates/victory-gpu/src/heap_pass.rs
+index 49447702520239d1a717ddddb15dbeb888567259..a5ee2afe9035389801a2817cf8ec4e3b94d27046 100644
+--- a/third_party/victory/crates/victory-gpu/src/heap_pass.rs
++++ b/third_party/victory/crates/victory-gpu/src/heap_pass.rs
+@@ -481,9 +481,12 @@ impl<C: Clone> Picked<C> {
+     /// What slot `slot` held is let go (it is looked at now).
+     pub(crate) fn forget(&mut self, slot: u32) {
+         self.orphans.remove(&slot);
+-        let Some(old) = self.slots.remove(&slot) else {
+-            return;
+-        };
++        if let Some(old) = self.slots.remove(&slot) {
++            self.unlink_copy(slot, old);
++        }
++    }
++
++    fn unlink_copy(&mut self, slot: u32, old: Slot) {
+         if let Some(copy) = self.copies.get_mut(&old.copy) {
+             copy.slots.remove(&slot);
+             if copy.slots.is_empty() {
+@@ -506,29 +509,37 @@ impl<C: Clone> Picked<C> {
+         record: Record,
+         entry: Option<u32>,
+     ) {
+-        if let Some(old) = self.slots.get_mut(&slot)
+-            && old.copy == key
+-        {
+-            let record_changed = old.record != record;
+-            let (old_from, old_to) = (old.from, old.to);
+-            old.from = from;
+-            old.to = to;
+-            old.record = record;
+-            if let Some(c) = self.copies.get_mut(&key) {
+-                if (old_from <= c.from && from > old_from) || (old_to >= c.to && to < old_to) {
+-                    c.stale = true;
++        let replacement = Slot { copy: key, from, to, record };
++        if let Some(old) = self.slots.get_mut(&slot) {
++            if old.copy == key {
++                let record_changed = old.record != record;
++                let (old_from, old_to) = (old.from, old.to);
++                old.from = from;
++                old.to = to;
++                old.record = record;
++                if (old_from != from || old_to != to)
++                    && let Some(c) = self.copies.get_mut(&key)
++                {
++                    if (old_from <= c.from && from > old_from)
++                        || (old_to >= c.to && to < old_to)
++                    {
++                        c.stale = true;
++                    }
++                    c.from = c.from.min(from);
++                    c.to = c.to.max(to);
+                 }
+-                c.from = c.from.min(from);
+-                c.to = c.to.max(to);
+-            }
+-            if record_changed {
+-                self.note_entry(slot, entry);
++                if record_changed {
++                    self.note_entry(slot, entry);
++                }
++                return;
+             }
+-            return;
++            let previous = std::mem::replace(old, replacement);
++            self.unlink_copy(slot, previous);
++        } else {
++            self.orphans.remove(&slot);
++            self.slots.insert(slot, replacement);
+         }
+-        self.forget(slot);
+         self.note_entry(slot, entry);
+-        self.slots.insert(slot, Slot { copy: key, from, to, record });
+         let c = self.copies.entry(key).or_insert_with(|| Copy {
+             copy: copy.clone(),
+             slots: HashSet::new(),
+diff --git a/third_party/victory/crates/victory-gpu/src/hold_frame/tests.rs b/third_party/victory/crates/victory-gpu/src/hold_frame/tests.rs
+index a767301f680b82e3ddb37a82f1af8cfe547d5040..f2667e5567f86966370f9221ea3d452a93176fef 100644
+--- a/third_party/victory/crates/victory-gpu/src/hold_frame/tests.rs
++++ b/third_party/victory/crates/victory-gpu/src/hold_frame/tests.rs
+@@ -3,6 +3,45 @@ use windows::Win32::Foundation::{CloseHandle, HANDLE, RECT, WAIT_OBJECT_0};
+ use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_12_0;
+ use windows::Win32::System::Threading::{CreateEventW, WaitForSingleObject};
+ 
++// Exercise the display pass's actual HLSL, resource barriers and byte output on
++// WARP. The ordinary hold-present fixture also verifies that the source is intact.
++#[test]
++fn sdr_shadows_warp_preserves_black_hue_highlights_and_alpha() {
++    let mut rig = Rig::new().expect("WARP device for the SDR shadow validation");
++    let source = rig.texture(true, None);
++    let back = rig.texture(false, None);
++    let corner = RECT { left: W as i32 - 1, top: H as i32 - 1, right: W as i32, bottom: H as i32 };
++    let mut pass = crate::sdr_shadows::Shadows::default();
++    assert!(pass.record(&rig.device, &rig.list, &source, READ, FORMAT, FORMAT, true).is_none());
++    for (input, expected) in [
++        ([0u8, 0, 0, 0], [0, 0, 0, 0]),
++        ([52, 52, 52, 37], [64, 64, 64, 37]),
++        ([61, 61, 61, 214], [75, 75, 75, 214]),
++        ([77, 32, 18, 77], [94, 40, 24, 77]),
++        ([128, 128, 128, 123], [128, 128, 128, 123]),
++        ([181, 210, 163, 100], [181, 210, 163, 100]),
++        ([255, 14, 7, 233], [255, 14, 7, 233]),
++        ([255, 255, 255, 255], [255, 255, 255, 255]),
++    ] {
++        rig.paint(&source, corner, input.map(|c| f32::from(c) / 255.0));
++        let result = pass.record(&rig.device, &rig.list, &source, READ, FORMAT, FORMAT, false)
++            .expect("RGBA8 typed UAV on WARP");
++        // SAFETY: both source images include COPY_SOURCE and back is COPY_DEST.
++        unsafe { rig.list.CopyResource(&back, result) };
++        assert_eq!(rig.shown(&back), [[0, 0, 0, 255], expected], "input {input:?}");
++        unsafe { rig.list.CopyResource(&back, &source) };
++        assert_eq!(rig.shown(&back)[1], input, "untouched title image");
++    }
++    // Single-plane presents may have picked a held image in this copy destination.
++    rig.paint(&source, corner, [52.0 / 255.0, 52.0 / 255.0, 52.0 / 255.0, 1.0]);
++    unsafe { rig.list.CopyResource(&back, &source) };
++    let held = pass.record(&rig.device, &rig.list, &back, D3D12_RESOURCE_STATE_COPY_DEST,
++        FORMAT, FORMAT, false).expect("held scene");
++    unsafe { rig.list.CopyResource(&back, held) };
++    assert_eq!(rig.shown(&back)[1], [64, 64, 64, 255]);
++}
++
++
+ #[test]
+ fn the_switch_is_off_unless_a_number() {
+     assert_eq!(parse(None), 0);
+diff --git a/third_party/victory/crates/victory-gpu/src/host.rs b/third_party/victory/crates/victory-gpu/src/host.rs
+index 53d00bc045d8c905bab49ad5d9603086a43f7662..773015af66963adfcdb6053f1b2742ca8b22fd17 100644
+--- a/third_party/victory/crates/victory-gpu/src/host.rs
++++ b/third_party/victory/crates/victory-gpu/src/host.rs
+@@ -8152,6 +8152,7 @@ struct Presenter {
+     height: u32,
+     format: DXGI_FORMAT,
+     copy: HostList,
++    shadows: crate::sdr_shadows::Shadows,
+     /// With presents sent ahead ([`late_free_present`]): a list for each
+     /// present in the air, and the submission it last flew as (it is used
+     /// again once that one has finished).
+@@ -8960,17 +8961,32 @@ impl Host {
+             let held = hold
+                 .then(|| crate::hold_frame::record(&self.device, list, texture, &back))
+                 .flatten();
+-            if held.is_none() {
++            // Grade the scene selected by the hold pass, before the separate UI plane.
++            // Its decision and all renderer diagnostics still see the original scene.
++            let graded = if crate::sdr_shadows::enabled() {
++                let (source, before) = if held.is_some() {
++                    (&back, D3D12_RESOURCE_STATE_COPY_DEST)
++                } else {
++                    (texture, read)
++                };
++                p.shadows.record(&self.device, list, source, before, desc.Format, p.format, crate::framegen::active())
++            } else {
++                None
++            };
++            if let Some(scene) = graded {
++                list.CopyResource(&back, scene);
++            } else if held.is_none() {
+                 list.CopyResource(&back, texture);
+             }
++            let pictured = graded.unwrap_or(texture);
+             let shot = shot_now
+-                .then(|| crate::screenshot::read_back(&self.device, list, texture))
++                .then(|| crate::screenshot::read_back(&self.device, list, pictured))
+                 .flatten();
+-            let snap = crate::snap::record(&self.device, list, texture, frame);
++            let snap = crate::snap::record(&self.device, list, pictured, frame);
+             let report = crate::report::record(&self.device, list, texture, frame);
+             #[cfg(feature = "diagnostics")]
+             let capture = (over.is_none() && crate::capture::wanted(frame))
+-                .then(|| crate::capture::read_back(&self.device, list, texture))
++                .then(|| crate::capture::read_back(&self.device, list, pictured))
+                 .flatten();
+             #[cfg(feature = "diagnostics")]
+             let probe = if slot.is_some() {
+@@ -8999,7 +9015,7 @@ impl Host {
+             #[cfg(feature = "diagnostics")]
+             let capture = match capture {
+                 None if over.is_some() && crate::capture::wanted(frame) => {
+-                    crate::capture::read_back_shown(&self.device, list, if composed { &back } else { texture }, composed)
++                    crate::capture::read_back_shown(&self.device, list, if composed { &back } else { pictured }, composed)
+                 }
+                 kept => kept,
+             };
+@@ -9212,6 +9228,7 @@ impl Host {
+                 height,
+                 format,
+                 copy,
++                shadows: crate::sdr_shadows::Shadows::default(),
+                 ahead: Vec::new(),
+                 hwnd,
+                 meter: Meter::new(),
+diff --git a/third_party/victory/crates/victory-gpu/src/lib.rs b/third_party/victory/crates/victory-gpu/src/lib.rs
+index 3f09c1bd355e49a97aef3891f2f3a6e7755171d5..b46bbec1ecc6ef3b10789b8e12beeb130471c74d 100644
+--- a/third_party/victory/crates/victory-gpu/src/lib.rs
++++ b/third_party/victory/crates/victory-gpu/src/lib.rs
+@@ -195,6 +195,8 @@ pub mod report;
+ #[cfg(windows)]
+ mod screenshot;
+ #[cfg(windows)]
++mod sdr_shadows;
++#[cfg(windows)]
+ mod snap;
+ #[cfg(windows)]
+ mod scratch_spare;
+diff --git a/third_party/victory/crates/victory-gpu/src/menu/short.rs b/third_party/victory/crates/victory-gpu/src/menu/short.rs
+index 5df91ebcef749097eb7987153a08e29f8912812c..5dfac551a015dad4dc944c5c16f35cb94587111d 100644
+--- a/third_party/victory/crates/victory-gpu/src/menu/short.rs
++++ b/third_party/victory/crates/victory-gpu/src/menu/short.rs
+@@ -25,6 +25,7 @@ pub const SHORT: &[(&str, &str)] = &[
+     ("VICTORY_AMBIENT_SKY_BOUND", "Caps alpha-layer sky reflections at a multiple of mean scene light."),
+     ("VICTORY_AMBIENT_SPECULAR_ALPHA", "Glass and foam use the ambient estimate too (0: keep the game's sky)."),
+     ("VICTORY_AMBIENT_TILED", "Ambient stand-in sums its cells in group memory: same light, faster."),
++    ("VICTORY_ANISOTROPY_16X", "Raises eligible anisotropic texture filters to 16x."),
+     ("VICTORY_APU_ASYNC", "Decodes XApu Opus audio on a worker thread off command-list threads."),
+     ("VICTORY_ASK_ASIDE", "Asks which memory the title wrote on a thread of its own, beside the walk."),
+     ("VICTORY_ASK_QUIET", "Checks quiet memory blocks for writes once a frame, busy ones every time."),
+@@ -52,6 +53,7 @@ pub const SHORT: &[(&str, &str)] = &[
+     ("VICTORY_BAKE_WORLD_OWN", "Keeps world bake draws to their own textures, not the whole queue."),
+     ("VICTORY_BAKE_ZERO_WAIT", "How long a bake waits for input textures that are still all zeros, in ms."),
+     ("VICTORY_BARRIER_DEDUP", "Merges one barrier call's transitions of the same texture into one."),
++    ("VICTORY_BCPACK_BC7_FIX", "Reads BCPack BC7 texture indices in order: no shifted texels."),
+     ("VICTORY_BG_PROC_FALLBACK", "Discards driver shader measurements every 2 s when Dev Mode is off."),
+     ("VICTORY_BIND_FAST_HASH", "Uses a faster hash for draw binding lookups; same results, less CPU."),
+     ("VICTORY_BLOCKED_INDEX", "Notes which list steps read game memory, so flight checks look at fewer."),
+@@ -278,6 +280,7 @@ pub const SHORT: &[(&str, &str)] = &[
+     ("VICTORY_SCOPED_FLUSH", "CPU copies into game memory flush only the host copies they overlap."),
+     ("VICTORY_SCRATCH_AT_LANDING", "Returns a list's scratch memory when its submission finishes."),
+     ("VICTORY_SCRUB_KEEP_INT", "Skips NaN scrubbing on integer bitmask and packed R9G9B9E5 image stores."),
++    ("VICTORY_SDR_SHADOW_DETAIL", "Brightens dark SDR scene details while preserving pure black."),
+     ("VICTORY_SELECT_ARMS", "Guarded shader code skips selects its own guard already decides."),
+     ("VICTORY_SEND_OWN", "Card copy uploads use bytes taken when the frame was prepared."),
+     ("VICTORY_SEND_THREAD", "Sends submissions to the card from a separate thread."),
+diff --git a/third_party/victory/crates/victory-gpu/src/pipeline/host.rs b/third_party/victory/crates/victory-gpu/src/pipeline/host.rs
+index 6a11e376aea76b714cc24a8078fa949d663a69ed..977a021eb108eea52f488e2c011374e6512a4579 100644
+--- a/third_party/victory/crates/victory-gpu/src/pipeline/host.rs
++++ b/third_party/victory/crates/victory-gpu/src/pipeline/host.rs
+@@ -607,7 +607,7 @@ impl HostPipeline {
+                 } else {
+                     s.filter
+                 };
+-                samplers.push(D3D12_STATIC_SAMPLER_DESC {
++                let mut sampler = D3D12_STATIC_SAMPLER_DESC {
+                     Filter: D3D12_FILTER(filter as i32),
+                     AddressU: D3D12_TEXTURE_ADDRESS_MODE(s.address[0] as i32),
+                     AddressV: D3D12_TEXTURE_ADDRESS_MODE(s.address[1] as i32),
+@@ -621,7 +621,9 @@ impl HostPipeline {
+                     ShaderRegister: n as u32,
+                     RegisterSpace: SAMPLER_SPACE,
+                     ShaderVisibility: visibility,
+-                });
++                };
++                crate::sampler::quality_static(&mut sampler, crate::sampler::anisotropy_16x());
++                samplers.push(sampler);
+             }
+             bound.push(stage);
+         }
+diff --git a/third_party/victory/crates/victory-gpu/src/pipeline/samplers.rs b/third_party/victory/crates/victory-gpu/src/pipeline/samplers.rs
+index 53cf71da1ef4f2cffa7f5c0642709435f61863f6..d36a65427ca912d4a4552e6a98d379a54b39279e 100644
+--- a/third_party/victory/crates/victory-gpu/src/pipeline/samplers.rs
++++ b/third_party/victory/crates/victory-gpu/src/pipeline/samplers.rs
+@@ -70,17 +70,26 @@ pub(crate) fn on() -> bool {
+ /// [`SUBDIR`], made if need be and given the early list of `dir` if it has
+ /// none (which pipelines to start early does not depend on the order).
+ pub(crate) fn cache_dir(dir: PathBuf) -> PathBuf {
+-    if !on() {
++    cache_dir_for(dir, on(), crate::sampler::anisotropy_16x())
++}
++
++fn cache_dir_for(dir: PathBuf, ordered: bool, anisotropy_16x: bool) -> PathBuf {
++    if !ordered && !anisotropy_16x {
+         return dir;
+     }
+-    let sub = dir.join(SUBDIR);
++    let base = if ordered { dir.join(SUBDIR) } else { dir.clone() };
++    // Both the PSO library and the order manifest must describe the effective
++    // host samplers. Only scheduling data can be shared with the title's profile.
++    let sub = if anisotropy_16x { base.join("anisotropy-16x-v1") } else { base.clone() };
+     if let Err(e) = std::fs::create_dir_all(&sub) {
+-        tracing::warn!(error = %e, "no folder for the pipeline library with the static samplers' order kept: none is kept");
++        tracing::warn!(error = %e, path = %sub.display(), "pipeline cache directory unavailable");
+         return sub;
+     }
+     let early = "early-pipelines.txt";
+     if !sub.join(early).exists() {
+-        let _ = std::fs::copy(dir.join(early), sub.join(early));
++        let ordered_early = base.join(early);
++        let source = if anisotropy_16x && ordered_early.is_file() { ordered_early } else { dir.join(early) };
++        let _ = std::fs::copy(source, sub.join(early));
+     }
+     sub
+ }
+@@ -334,6 +343,71 @@ fn extra(device: &ID3D12Device, order: Option<&mut Order>) {
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn anisotropy_16x_isolates_order_manifest_and_libraries_and_preserves_original_keys() {
++        let temp = tempfile::tempdir().unwrap();
++        let base = temp.path();
++        let ordinary = cache_dir_for(base.to_owned(), true, false);
++        std::fs::write(ordinary.join(LIST_FILE), "existing manifest").unwrap();
++        std::fs::write(ordinary.join("early-pipelines.txt"), "warm scheduling").unwrap();
++        let private = cache_dir_for(base.to_owned(), true, true);
++        assert_eq!(private, ordinary.join("anisotropy-16x-v1"));
++        assert!(!private.join(LIST_FILE).exists());
++        assert_eq!(std::fs::read_to_string(private.join("early-pipelines.txt")).unwrap(), "warm scheduling");
++        assert_eq!(std::fs::read_to_string(ordinary.join(LIST_FILE)).unwrap(), "existing manifest");
++        assert_eq!(cache_dir_for(base.to_owned(), false, false), base);
++        assert_ne!(cache_dir_for(base.to_owned(), false, true), private);
++
++        let mut original = some(0x55, 12.0);
++        original.MaxAnisotropy = 4;
++        let before = key(&original);
++        let mut effective = original;
++        crate::sampler::quality_static(&mut effective, true);
++        let after = key(&effective);
++        assert_eq!((before[5], after[5]), (4, 16));
++        assert_eq!(key(&original), before);
++        assert_eq!(key(&sampler(&after)), after);
++    }
++
++    #[test]
++    fn anisotropy_16x_warp_accepts_recorded_2x_4x_and_8x_states_in_both_descriptor_kinds() {
++        use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_12_0;
++        let captured = [
++            [0x55, 1, 1, 1, 0xbfc00000, 2, 1, 0, 0, 0x41400000],
++            [0x55, 1, 1, 1, 0,          4, 1, 0, 0, 0x41400000],
++            [0x55, 3, 3, 3, 0,          4, 1, 0, 0, 0x41400000],
++            [0x55, 3, 3, 3, 0,          8, 1, 0, 0, 0x41400000],
++        ];
++        // SAFETY: a private WARP device and a valid descriptor slot owned by this test.
++        unsafe {
++            let adapter = crate::host::warp_adapter().expect("WARP adapter");
++            let mut device: Option<ID3D12Device> = None;
++            D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_0, &mut device).unwrap();
++            let device = device.unwrap();
++            let heap: ID3D12DescriptorHeap = device.CreateDescriptorHeap(&D3D12_DESCRIPTOR_HEAP_DESC {
++                Type: D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER, NumDescriptors: 1, ..Default::default()
++            }).unwrap();
++            for base in captured {
++                let mut imm = sampler(&base);
++                let mut dynamic = D3D12_SAMPLER_DESC {
++                    Filter: imm.Filter, AddressU: imm.AddressU, AddressV: imm.AddressV, AddressW: imm.AddressW,
++                    MipLODBias: imm.MipLODBias, MaxAnisotropy: imm.MaxAnisotropy, ComparisonFunc: imm.ComparisonFunc,
++                    MinLOD: imm.MinLOD, MaxLOD: imm.MaxLOD, ..Default::default()
++                };
++                crate::sampler::quality_static(&mut imm, true);
++                crate::sampler::quality_heap(&mut dynamic, true, crate::sampler::SamplerPath::Dynamic);
++                let mut expected = base;
++                expected[5] = 16;
++                assert_eq!(key(&imm), expected);
++                assert_eq!(dynamic.MaxAnisotropy, 16);
++                let _root = alone(&device, &expected).expect("effective static root signature");
++                device.CreateSampler(&dynamic, heap.GetCPUDescriptorHandleForHeapStart());
++                device.GetDeviceRemovedReason().expect("valid dynamic sampler");
++                eprintln!("WARP accepted recorded filter=0x55 anisotropy {} -> 16, mip range 0..12, static and dynamic", base[5]);
++            }
++        }
++    }
++
+     fn some(filter: i32, last: f32) -> D3D12_STATIC_SAMPLER_DESC {
+         D3D12_STATIC_SAMPLER_DESC {
+             Filter: D3D12_FILTER(filter),
+diff --git a/third_party/victory/crates/victory-gpu/src/ramline.rs b/third_party/victory/crates/victory-gpu/src/ramline.rs
+index 454d5c3097f5c9d8180014161d59e5f96daba468..0709fef95f8963cfc9b87beff339d9ae537fa1da 100644
+--- a/third_party/victory/crates/victory-gpu/src/ramline.rs
++++ b/third_party/victory/crates/victory-gpu/src/ramline.rs
+@@ -150,16 +150,24 @@ fn title_ranges() -> [Vec<(usize, usize)>; 5] {
+     out
+ }
+ 
++pub(crate) fn detailed_census() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| victory_core::settings::launched("VICTORY_RESIDENT_CENSUS").as_deref() != Some("0"))
++}
++
+ /// Every 30 s, on its own thread (started by the first call of [`log`]): how much of title
+ /// memory, the host copies' CPU sides and the texture staging buffers is in the working set.
+ /// The title's own memory is what the runtime listed as it allocated it (`crate::titlemem`);
+ /// the rest of the committed private and mapped regions is split by range, not by totals:
+ /// the host copies and staging first, then the title's images, page views, virtual allocations
+ /// and large heap blocks, then whatever is left, private and mapped.
+-fn sampler() {
+-    static ONCE: std::sync::Once = std::sync::Once::new();
+-    ONCE.call_once(|| {
+-        let _ = std::thread::Builder::new().name("resident-line".into()).spawn(|| loop {
++fn sampler() -> Option<&'static std::thread::JoinHandle<()>> {
++    static WORKER: std::sync::OnceLock<Option<std::thread::JoinHandle<()>>> = std::sync::OnceLock::new();
++    WORKER.get_or_init(|| {
++        if !detailed_census() {
++            return None;
++        }
++        std::thread::Builder::new().name("resident-line".into()).spawn(|| loop {
+             std::thread::sleep(std::time::Duration::from_secs(30));
+             let started = std::time::Instant::now();
+             let mb = |v: u64| v >> 20;
+@@ -253,13 +261,32 @@ fn sampler() {
+                 mb(victory_core::heapcount::RUST_HEAP[1].load(Relaxed)),
+             );
+             crate::commit_rest::log(&regions, c.PagefileUsage as u64, by_kind[3].0);
+-        });
+-    });
++        }).ok()
++    }).as_ref()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn resident_census_worker_matches_launch_setting() {
++        let enabled = std::env::var_os("VICTORY_RESIDENT_CENSUS").as_deref()
++            != Some(std::ffi::OsStr::new("0"));
++        let worker = sampler();
++        assert_eq!(worker.is_some(), enabled);
++        assert_eq!(!texture_vram_line().is_empty(), enabled);
++        if let Some(worker) = worker {
++            assert_eq!(worker.thread().name(), Some("resident-line"));
++            assert!(!worker.is_finished());
++            assert_eq!(worker.thread().id(), sampler().unwrap().thread().id());
++        }
++    }
+ }
+ 
+ /// Logs one line, called every five seconds from the host's frame stats.
+ pub(crate) fn log() {
+-    sampler();
++    let _ = sampler();
+     use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
+     use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+     use windows_sys::Win32::System::Threading::GetCurrentProcess;
+@@ -279,7 +306,6 @@ pub(crate) fn log() {
+     let made: Vec<u64> = crate::host::MADE.iter().map(|a| a.load(Relaxed)).collect();
+     let kinds: Vec<u64> = crate::resource::KINDS.iter().map(|k| k.load(Relaxed)).collect();
+     let htex = [0, 1].map(|i| crate::resource::HOST_TEXTURES[i].load(Relaxed));
+-    let vk: Vec<u64> = crate::resource::VRAM_KINDS.iter().map(|k| k.load(Relaxed)).collect();
+     let ev = [0, 1].map(|i| crate::resource::EVICTED[i].load(Relaxed));
+     let sev: Vec<u64> = crate::resource::SLOT_EVICT.iter().map(|k| k.load(Relaxed)).collect();
+     let card_copies = crate::shadow::card_copy_bytes();
+@@ -318,8 +344,7 @@ pub(crate) fn log() {
+          list scratch chunks {} {} MB (spare {} {} MB), other list uploads {} {} MB, host lists {}; \
+          made so far: upload buffers {} {} MB, shared {} {} MB, card buffers {} {} MB; \
+          card copies {} MB (before twins {} MB); card (VRAM) {} MB in use of {} MB budget, shared {} MB in use; \
+-         host texture VRAM by kind: filled {} MB, filled placed {} MB, targets {} MB, depth {} MB, uav {} MB, twins {} MB, \
+-         filled idle but held {} MB, filled duplicates at one address {} MB; evicted under pressure {} {} MB; \
++         {}evicted under pressure {} {} MB; \
+          evicted with slots (VICTORY_SLOT_EVICT) {} textures {} MB, {} slots reset, {} came back ({} within 2 s, away {} ms in all), {} given up{}{}{}",
+         mb(c.WorkingSetSize as u64),
+         mb(c.PagefileUsage as u64),
+@@ -358,14 +383,7 @@ pub(crate) fn log() {
+         mb(card[1]),
+         mb(card[0]),
+         mb(card[3]),
+-        mb(vk[0]),
+-        mb(vk[1]),
+-        mb(vk[2]),
+-        mb(vk[3]),
+-        mb(vk[4]),
+-        mb(vk[5]),
+-        mb(vk[6]),
+-        mb(vk[7]),
++        texture_vram_line(),
+         ev[0],
+         mb(ev[1]),
+         sev[0],
+@@ -383,6 +401,16 @@ pub(crate) fn log() {
+     crate::machine_load::log();
+ }
+ 
++fn texture_vram_line() -> String {
++    if !detailed_census() {
++        return String::new();
++    }
++    let [filled, placed, targets, depth, uav, twins, idle, duplicates] =
++        crate::resource::VRAM_KINDS.each_ref().map(|v| v.load(Relaxed) >> 20);
++    format!("host texture VRAM by kind: filled {filled} MB, filled placed {placed} MB, targets {targets} MB, depth {depth} MB, uav {uav} MB, twins {twins} MB, \
++             filled idle but held {idle} MB, filled duplicates at one address {duplicates} MB; ")
++}
++
+ /// (Neptune) The rebar window part of the ram line (`VICTORY_WINDOW_REBAR=1`), else nothing.
+ fn rebar_line() -> String {
+     if !crate::shadow::window_rebar() {
+diff --git a/third_party/victory/crates/victory-gpu/src/resource.rs b/third_party/victory/crates/victory-gpu/src/resource.rs
+index c5e73349739591fb236deec5d8798e1ac5993fbb..cfa964fd023bddcf050e06ad89384aa0a497ea19 100644
+--- a/third_party/victory/crates/victory-gpu/src/resource.rs
++++ b/third_party/victory/crates/victory-gpu/src/resource.rs
+@@ -2671,6 +2671,9 @@ fn pressure_victims(video: Option<[u64; 4]>) -> Vec<usize> {
+ #[cfg(windows)]
+ fn account(idle_ms: u64) {
+     use std::sync::atomic::Ordering::Relaxed;
++    if !crate::ramline::detailed_census() {
++        return;
++    }
+     const TARGET: u32 = 1;
+     const DEPTH: u32 = 2;
+     let mut v = [0u64; 8];
+@@ -4643,6 +4646,55 @@ mod tests {
+         assert_eq!(super::duplicate_bytes(vec![(1, 5), (2, 7)]), 0);
+     }
+ 
++    #[cfg(windows)]
++    #[test]
++    #[ignore = "run in a fresh process to measure the detailed census with its launch setting"]
++    fn detailed_census_cost_on_lazy_textures() {
++        use super::*;
++        use std::sync::atomic::Ordering::Relaxed;
++        use std::time::Instant;
++
++        assert!(lazy());
++        assert!(textures().is_empty(), "run this probe alone");
++        let enabled = std::env::var_os("VICTORY_RESIDENT_CENSUS").as_deref()
++            != Some(std::ffi::OsStr::new("0"));
++        let desc = ResourceDesc {
++            dimension: 3, alignment: 0, width: 1, height: 1, depth_or_array_size: 1,
++            mip_levels: 1, format: 28, sample_count: 1, sample_quality: 0, layout: 0, flags: 0,
++        };
++        let heap = HeapProperties { kind: 1, cpu_pages: 0, pool: 0, creation_nodes: 0, visible_nodes: 0 };
++        // Address-backed resources keep these pixels alive without committing a separate heap per texture.
++        let mut pixels = vec![[0_u8; 4]; 40_000];
++        let mut resources = Vec::with_capacity(pixels.len());
++        for pixel in &mut pixels {
++            let mut image = std::ptr::null();
++            let result = hand_out_resource(
++                desc, heap, 0, Backing::Address(pixel.as_mut_ptr()), 0, std::ptr::null(),
++                &RESOURCE_IIDS[0], &mut image,
++            );
++            assert_eq!(result, S_OK);
++            resources.push(image);
++        }
++        assert_eq!(textures().len(), resources.len());
++        // Every host copy is still lazy. A real tally writes zeros; a skipped tally leaves the marker alone.
++        let previous = VRAM_KINDS[0].swap(u64::MAX, Relaxed);
++        account(1000);
++        assert_eq!(VRAM_KINDS[0].load(Relaxed), if enabled { 0 } else { u64::MAX });
++        let mut elapsed = [0; 15];
++        for sample in &mut elapsed {
++            let before = Instant::now();
++            account(1000);
++            *sample = before.elapsed().as_nanos();
++        }
++        VRAM_KINDS[0].store(previous, Relaxed);
++        elapsed.sort_unstable();
++        println!("detailed census enabled={enabled}, {} lazy resources, median {} ns", resources.len(), elapsed[elapsed.len() / 2]);
++        for image in resources {
++            test_release_texture(image);
++        }
++        assert!(textures().is_empty());
++    }
++
+     #[test]
+     fn the_loose_key_ignores_alignment_quality_and_high_flags() {
+         let mut a = [0u32; 14];
+diff --git a/third_party/victory/crates/victory-gpu/src/sampler.rs b/third_party/victory/crates/victory-gpu/src/sampler.rs
+index e2192fecac45e95a9ee0b1db1918275cda329e78..f462eac9409b8571dda9eb404f90b40629f693df 100644
+--- a/third_party/victory/crates/victory-gpu/src/sampler.rs
++++ b/third_party/victory/crates/victory-gpu/src/sampler.rs
+@@ -5,6 +5,57 @@
+ 
+ use windows::Win32::Graphics::Direct3D12::*;
+ 
++/// Applies at host descriptor creation, leaving translated shader metadata and title
++/// sampler words intact. The effective static descriptors use a separate PSO library.
++pub(crate) fn anisotropy_16x() -> bool {
++    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ENABLED.get_or_init(|| std::env::var_os("VICTORY_ANISOTROPY_16X").is_some_and(|v| v == "1"))
++}
++
++#[derive(Clone, Copy)]
++pub(crate) enum SamplerPath {
++    Static,
++    Console,
++    Dynamic,
++}
++
++/// Only the two D3D12 standard anisotropic filters use this override. Point,
++/// ordinary linear, comparison and minimum/maximum-reduction filter encodings
++/// are distinct. Keep a fixed or invalid LOD interval and invalid maxima intact.
++fn anisotropy_level(enabled: bool, filter: D3D12_FILTER, lod: (f32, f32), original: u32) -> u32 {
++    if enabled && matches!(filter.0, 0x54 | 0x55) && (1..16).contains(&original)
++        && lod.0.is_finite() && lod.1.is_finite() && lod.0 < lod.1
++    {
++        16
++    } else {
++        original
++    }
++}
++
++fn applied_level(enabled: bool, path: SamplerPath, filter: D3D12_FILTER, lod: (f32, f32), old: u32) -> u32 {
++    let new = anisotropy_level(enabled, filter, lod, old);
++    if new != old {
++        static STATIC: std::sync::Once = std::sync::Once::new();
++        static CONSOLE: std::sync::Once = std::sync::Once::new();
++        static DYNAMIC: std::sync::Once = std::sync::Once::new();
++        let (once, source) = match path {
++            SamplerPath::Static => (&STATIC, "static"),
++            SamplerPath::Console => (&CONSOLE, "console heap"),
++            SamplerPath::Dynamic => (&DYNAMIC, "D3D12 heap"),
++        };
++        once.call_once(|| tracing::info!(source, filter = filter.0, old, new, min_lod = lod.0, max_lod = lod.1, "title anisotropy raised"));
++    }
++    new
++}
++
++pub(crate) fn quality_static(d: &mut D3D12_STATIC_SAMPLER_DESC, enabled: bool) {
++    d.MaxAnisotropy = applied_level(enabled, SamplerPath::Static, d.Filter, (d.MinLOD, d.MaxLOD), d.MaxAnisotropy);
++}
++
++pub(crate) fn quality_heap(d: &mut D3D12_SAMPLER_DESC, enabled: bool, path: SamplerPath) {
++    d.MaxAnisotropy = applied_level(enabled, path, d.Filter, (d.MinLOD, d.MaxLOD), d.MaxAnisotropy);
++}
++
+ /// The fields both forms share.
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ struct Fields {
+@@ -217,6 +268,43 @@ pub(crate) fn console(words: &[u32; 27], aniso_point_mip: bool) -> D3D12_SAMPLER
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn anisotropy_16x_preserves_static_and_heap_state_except_the_eligible_maximum() {
++        for enabled in [false, true] {
++            for filter in [0, 0x14, 0x15, 0x54, 0x55, 0xd4, 0xd5, 0x154, 0x155, 0x1d4, 0x1d5] {
++                for (min, max) in [(0.0, 12.0), (4.0, 4.0), (5.0, 3.0)] {
++                    for old in [0, 1, 2, 4, 8, 16, 17] {
++                        let changed = enabled && matches!(filter, 0x54 | 0x55)
++                            && min < max && (1..16).contains(&old);
++                        let expect = if changed { 16 } else { old };
++                        let mut imm = D3D12_STATIC_SAMPLER_DESC {
++                            Filter: D3D12_FILTER(filter), MinLOD: min, MaxLOD: max, MaxAnisotropy: old,
++                            MipLODBias: -0.75, ShaderRegister: 3, RegisterSpace: 2,
++                            AddressU: D3D12_TEXTURE_ADDRESS_MODE_WRAP,
++                            ComparisonFunc: D3D12_COMPARISON_FUNC_LESS_EQUAL, ..Default::default()
++                        };
++                        let mut expected = imm;
++                        expected.MaxAnisotropy = expect;
++                        quality_static(&mut imm, enabled);
++                        assert_eq!(imm, expected);
++                        for path in [SamplerPath::Console, SamplerPath::Dynamic] {
++                            let mut heap = D3D12_SAMPLER_DESC {
++                                Filter: imm.Filter, MinLOD: min, MaxLOD: max, MaxAnisotropy: old,
++                                MipLODBias: -0.75, AddressU: imm.AddressU, ComparisonFunc: imm.ComparisonFunc,
++                                BorderColor: [0.25, 0.5, 0.75, 1.0], ..Default::default()
++                            };
++                            let mut expected = heap;
++                            expected.MaxAnisotropy = expect;
++                            quality_heap(&mut heap, enabled, path);
++                            assert_eq!(heap, expected);
++                        }
++                    }
++                }
++            }
++        }
++        assert_eq!(anisotropy_level(true, D3D12_FILTER_ANISOTROPIC, (f32::NAN, 12.0), 8), 8);
++    }
++
+     #[test]
+     fn console_descriptions_decode() {
+         let mut w = [0u32; 27];
+diff --git a/third_party/victory/crates/victory-gpu/src/sdr_shadows.rs b/third_party/victory/crates/victory-gpu/src/sdr_shadows.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6504673ffd78328d0dcc9fe0d1d462e29cfa529
+--- /dev/null
++++ b/third_party/victory/crates/victory-gpu/src/sdr_shadows.rs
+@@ -0,0 +1,255 @@
++//! Optional SDR shadow detail in the host's final scene plane. The normal window swap
++//! chain uses DXGI's default full-range SDR/P709 color space for its 8-bit buffers.
++//! The copy keeps the title's rendered image, separate UI plane and held-frame
++//! history independent of this display adjustment.
++use std::sync::{Once, OnceLock};
++
++use windows::Win32::Graphics::Direct3D12::*;
++use windows::Win32::Graphics::Dxgi::Common::*;
++use windows::core::{Error, Result, s};
++
++use crate::host::transition;
++
++pub(crate) fn enabled() -> bool {
++    static ENABLED: OnceLock<bool> = OnceLock::new();
++    *ENABLED.get_or_init(|| std::env::var_os("VICTORY_SDR_SHADOW_DETAIL").is_some_and(|v| v == "1"))
++}
++
++const SHADER: &str = r#"
++RWTexture2D<float4> scene : register(u0);
++
++float3 decode(float3 c) {
++    return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4);
++}
++float3 encode(float3 c) {
++    return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1.0 / 2.4) - 0.055;
++}
++
++[RootSignature("DescriptorTable(UAV(u0))")]
++[numthreads(8, 8, 1)]
++void lift(uint3 id : SV_DispatchThreadID) {
++    uint width, height;
++    scene.GetDimensions(width, height);
++    if (id.x >= width || id.y >= height) return;
++    float4 original = scene[id.xy];
++    float3 c = decode(original.rgb);
++    float peak = max(c.r, max(c.g, c.b));
++    float luma = dot(c, float3(0.2126, 0.7152, 0.0722));
++    // Reference grey code 128/255 decodes to 0.21586. Skipping the write
++    // preserves the original bytes, including alpha, all the way to white.
++    if (peak <= 0.0 || peak >= 1.0 || luma >= 0.21586) return;
++    float weight = 1.0 - smoothstep(0.06, 0.21586, luma);
++    float gain = min(1.0 + 0.5 * weight, rcp(peak));
++    scene[id.xy] = float4(encode(c * gain), original.a);
++}
++"#;
++
++fn scene_format(format: DXGI_FORMAT) -> Option<DXGI_FORMAT> {
++    match format {
++        DXGI_FORMAT_R8G8B8A8_TYPELESS
++        | DXGI_FORMAT_R8G8B8A8_UNORM
++        | DXGI_FORMAT_R8G8B8A8_UNORM_SRGB => Some(DXGI_FORMAT_R8G8B8A8_UNORM),
++        DXGI_FORMAT_B8G8R8A8_TYPELESS
++        | DXGI_FORMAT_B8G8R8A8_UNORM
++        | DXGI_FORMAT_B8G8R8A8_UNORM_SRGB => Some(DXGI_FORMAT_B8G8R8A8_UNORM),
++        _ => None,
++    }
++}
++
++struct Pipeline {
++    root: ID3D12RootSignature,
++    state: ID3D12PipelineState,
++}
++
++impl Pipeline {
++    fn new(device: &ID3D12Device) -> Result<Self> {
++        let code = crate::host::compile(SHADER, s!("lift"), s!("cs_5_1"))?;
++        // SAFETY: the compiled shader embeds the root signature, and the bytecode
++        // and the borrowed root live through pipeline creation.
++        unsafe {
++            let root = device.CreateRootSignature(0, &code)?;
++            let state = device.CreateComputePipelineState(&D3D12_COMPUTE_PIPELINE_STATE_DESC {
++                pRootSignature: std::mem::transmute_copy(&root),
++                CS: D3D12_SHADER_BYTECODE {
++                    pShaderBytecode: code.as_ptr().cast(),
++                    BytecodeLength: code.len(),
++                },
++                ..Default::default()
++            })?;
++            Ok(Self { root, state })
++        }
++    }
++}
++
++struct Surface {
++    texture: ID3D12Resource,
++    view: ID3D12DescriptorHeap,
++}
++
++impl Surface {
++    fn new(
++        device: &ID3D12Device,
++        mut desc: D3D12_RESOURCE_DESC,
++        format: DXGI_FORMAT,
++    ) -> Result<Self> {
++        let mut support = D3D12_FEATURE_DATA_FORMAT_SUPPORT {
++            Format: format,
++            ..Default::default()
++        };
++        // SAFETY: the feature query names the matching structure; the texture and its
++        // immutable typed UAV are ours. The title's texture needs no shader access.
++        unsafe {
++            device.CheckFeatureSupport(
++                D3D12_FEATURE_FORMAT_SUPPORT,
++                std::ptr::from_mut(&mut support).cast(),
++                std::mem::size_of_val(&support) as u32,
++            )?;
++            if !support.Support2.contains(
++                D3D12_FORMAT_SUPPORT2_UAV_TYPED_LOAD | D3D12_FORMAT_SUPPORT2_UAV_TYPED_STORE,
++            ) {
++                return Err(Error::new(
++                    windows::Win32::Foundation::E_NOTIMPL,
++                    "SDR format lacks typed UAV load/store",
++                ));
++            }
++            desc.Format = format;
++            desc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
++            desc.Alignment = 0;
++            desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
++            let heap = D3D12_HEAP_PROPERTIES {
++                Type: D3D12_HEAP_TYPE_DEFAULT,
++                CreationNodeMask: 1,
++                VisibleNodeMask: 1,
++                ..Default::default()
++            };
++            let mut texture = None;
++            device.CreateCommittedResource(
++                &heap,
++                D3D12_HEAP_FLAG_NONE,
++                &desc,
++                D3D12_RESOURCE_STATE_COPY_SOURCE,
++                None,
++                &mut texture,
++            )?;
++            let texture = texture.ok_or_else(Error::empty)?;
++            let view: ID3D12DescriptorHeap =
++                device.CreateDescriptorHeap(&D3D12_DESCRIPTOR_HEAP_DESC {
++                    Type: D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,
++                    NumDescriptors: 1,
++                    Flags: D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE,
++                    NodeMask: 0,
++                })?;
++            device.CreateUnorderedAccessView(
++                &texture,
++                None,
++                None,
++                view.GetCPUDescriptorHandleForHeapStart(),
++            );
++            Ok(Self { texture, view })
++        }
++    }
++}
++
++/// Owned by one presenter. Present lists execute in order on the same direct queue.
++/// The scratch texture and its immutable descriptor last until a settled swap-chain resize.
++#[derive(Default)]
++pub(crate) struct Shadows {
++    pipeline: OnceLock<Option<Pipeline>>,
++    attempted: Option<(u32, u32, DXGI_FORMAT)>,
++    surface: Option<Surface>,
++}
++
++impl Shadows {
++    pub(crate) fn record(
++        &mut self,
++        device: &ID3D12Device,
++        list: &ID3D12GraphicsCommandList,
++        source: &ID3D12Resource,
++        before: D3D12_RESOURCE_STATES,
++        title_format: DXGI_FORMAT,
++        format: DXGI_FORMAT,
++        proxy: bool,
++    ) -> Option<&ID3D12Resource> {
++        // SAFETY: the source is owned by this present.
++        let desc = unsafe { source.GetDesc() };
++        if proxy
++            || scene_format(title_format) != Some(format)
++            || scene_format(desc.Format) != Some(format)
++            || desc.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D
++            || desc.SampleDesc.Count != 1
++            || desc.DepthOrArraySize != 1
++            || desc.MipLevels != 1
++        {
++            static WARN: Once = Once::new();
++            WARN.call_once(|| {
++                tracing::warn!(
++                    ?format,
++                    ?title_format,
++                    proxy,
++                    "SDR shadow detail skipped: unsupported scene or frame-generation swap chain"
++                )
++            });
++            return None;
++        }
++        let pipeline = self.pipeline.get_or_init(|| Pipeline::new(device)
++            .inspect_err(|e| tracing::warn!(error=%e, "SDR shadow detail skipped: shader pipeline unavailable")).ok()).as_ref()?;
++        let size = (desc.Width as u32, desc.Height, format);
++        if self.attempted != Some(size) {
++            self.attempted = Some(size);
++            self.surface = Surface::new(device, desc, format)
++                .inspect_err(|e| tracing::warn!(error=%e, ?size, "SDR shadow detail skipped: working texture unavailable")).ok();
++        }
++        let surface = self.surface.as_ref()?;
++        let copy_src = D3D12_RESOURCE_STATE_COPY_SOURCE;
++        let copy_dst = D3D12_RESOURCE_STATE_COPY_DEST;
++        let uav = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
++        let needs_barrier = !before.contains(copy_src);
++        // SAFETY: the source and scratch are distinct compatible textures. Only the
++        // owning thread records here. The UAV transition orders the copy and dispatch.
++        unsafe {
++            if needs_barrier {
++                list.ResourceBarrier(&[transition(source, before, copy_src)]);
++            }
++            list.ResourceBarrier(&[transition(&surface.texture, copy_src, copy_dst)]);
++            list.CopyResource(&surface.texture, source);
++            list.ResourceBarrier(&[transition(&surface.texture, copy_dst, uav)]);
++            if needs_barrier {
++                list.ResourceBarrier(&[transition(source, copy_src, before)]);
++            }
++            list.SetPipelineState(&pipeline.state);
++            list.SetComputeRootSignature(&pipeline.root);
++            list.SetDescriptorHeaps(&[Some(surface.view.clone())]);
++            list.SetComputeRootDescriptorTable(
++                0,
++                surface.view.GetGPUDescriptorHandleForHeapStart(),
++            );
++            list.Dispatch(size.0.div_ceil(8), size.1.div_ceil(8), 1);
++            list.ResourceBarrier(&[transition(&surface.texture, uav, copy_src)]);
++        }
++        static ACTIVE: Once = Once::new();
++        ACTIVE.call_once(|| {
++            tracing::info!(?size, "SDR shadow detail applied to the scene before UI")
++        });
++        Some(&surface.texture)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn sdr_shadows_only_accepts_display_encoded_eight_bit_families() {
++        assert_eq!(
++            scene_format(DXGI_FORMAT_R8G8B8A8_TYPELESS),
++            Some(DXGI_FORMAT_R8G8B8A8_UNORM)
++        );
++        assert_eq!(
++            scene_format(DXGI_FORMAT_B8G8R8A8_UNORM_SRGB),
++            Some(DXGI_FORMAT_B8G8R8A8_UNORM)
++        );
++        assert_eq!(scene_format(DXGI_FORMAT_R8G8B8A8_SNORM), None);
++        assert_eq!(scene_format(DXGI_FORMAT_R8G8B8A8_UINT), None);
++        assert_eq!(scene_format(DXGI_FORMAT_R10G10B10A2_UNORM), None);
++        assert_eq!(scene_format(DXGI_FORMAT_R16G16B16A16_FLOAT), None);
++    }
++}
+diff --git a/third_party/victory/crates/victory-gpu/src/texstore.rs b/third_party/victory/crates/victory-gpu/src/texstore.rs
+index e335947c445cb04a347cf314e58bba190658a82c..5cccce31f973fb7e32389060ab7db0cebca37bff 100644
+--- a/third_party/victory/crates/victory-gpu/src/texstore.rs
++++ b/third_party/victory/crates/victory-gpu/src/texstore.rs
+@@ -158,9 +158,14 @@ fn store() -> Option<&'static Store> {
+     static STORE: OnceLock<Option<Store>> = OnceLock::new();
+     STORE
+         .get_or_init(|| {
+-            let folder = PathBuf::from(
++            let mut folder = PathBuf::from(
+                 std::env::var_os("VICTORY_TEXTURE_STORE").filter(|v| !v.is_empty() && v != "0")?,
+             );
++            // BC7 textures unpacked from BCPack come out other bytes with
++            // VICTORY_BCPACK_BC7_FIX=1: levels kept either way stay apart.
++            if victory_formats::bcpack::bc7_fix_from_env() {
++                folder.push("bcpack_bc7_fix");
++            }
+             std::fs::create_dir_all(&folder).ok()?;
+             let index = load_index(&folder);
+             STATS[0].store(index.len() as u64, Relaxed);
+diff --git a/third_party/victory/crates/victory-hle/src/modules/dstorage.rs b/third_party/victory/crates/victory-hle/src/modules/dstorage.rs
+index 6f28e3b68532ed22311fb532b74e1d531316ea49..56b21a398e8c9b3b68ba413013ec69890407cd59 100644
+--- a/third_party/victory/crates/victory-hle/src/modules/dstorage.rs
++++ b/third_party/victory/crates/victory-hle/src/modules/dstorage.rs
+@@ -1258,10 +1258,15 @@ fn bcpack_tables() -> Result<&'static Tables, HRESULT> {
+     }
+ }
+ 
+-/// The tables VIctory ships with.
++/// The tables VIctory ships with; `VICTORY_BCPACK_BC7_FIX=1` reads their
++/// BC7 dictionary with all 32 index slots in order.
+ #[cfg(not(test))]
+ fn load_bcpack_tables() -> Result<Tables, String> {
+-    Tables::builtin().map_err(|e| format!("the built-in BCPack tables: {e}"))
++    let fix = bcpack::bc7_fix_from_env();
++    if fix {
++        tracing::info!("dstorage: BCPack BC7 dictionary read with all 32 index slots (VICTORY_BCPACK_BC7_FIX=1)");
++    }
++    Tables::builtin_with(fix).map_err(|e| format!("the built-in BCPack tables: {e}"))
+ }
+ 
+ /// Tests decode streams made against tables of their own, from this folder.
+@@ -1277,7 +1282,7 @@ fn use_bcpack_tables(dir: std::path::PathBuf) {
+ fn load_bcpack_tables() -> Result<Tables, String> {
+     let dir = BCPACK_DIR.get().ok_or("no folder set for the test tables")?;
+     let bytes = std::fs::read(dir.join("tables.bin")).map_err(|e| e.to_string())?;
+-    Tables::parse(&bytes).map_err(|e| e.to_string())
++    Tables::parse_with(&bytes, bcpack::bc7_fix_from_env()).map_err(|e| e.to_string())
+ }
+ 
+ /// A compressed request's source: borrowed from memory, or read from the
